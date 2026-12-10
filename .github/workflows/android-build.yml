@@ -34,7 +34,6 @@ jobs:
         run: gradle testDebugUnitTest assembleDebug --no-daemon
 
       - name: Assemble Release APK (if signing secrets configured)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         working-directory: android
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -42,6 +41,10 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 not configured, skipping release signing."
+            exit 0
+          fi
           echo "$KEYSTORE_B64" | base64 -d > app/release.jks
           gradle assembleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$(pwd)/app/release.jks" \
@@ -58,7 +61,6 @@ jobs:
           if-no-files-found: error
 
       - name: Upload Release APK artifact (if built)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: etf-flow-radar-release-apk
