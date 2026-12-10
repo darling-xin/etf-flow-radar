@@ -1,7 +1,6 @@
 package com.etfflow.radar.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -68,20 +67,19 @@ fun DashboardScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item { Spacer(Modifier.height(2.dp)) }
 
-        // 1. Intraday Watchlist strip
+        // 1. Intraday Watchlist Ribbon
         item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(colors.cardBg)
-                    .border(1.dp, colors.border, RoundedCornerShape(12.dp))
-                    .padding(12.dp)
+                    .padding(14.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -89,56 +87,102 @@ fun DashboardScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (state.intraday?.isTrading == true) "盘中实时放量对照" else "盘中/收盘放量对照",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = if (state.intraday?.isTrading == true) "盘中放量追踪" else "收盘成交对照",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = colors.textPrimary
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(if (state.intraday?.isTrading == true) colors.down else colors.textMuted)
+                        )
+                        Spacer(Modifier.width(5.dp))
                         Text(
                             text = state.intraday?.updatedAt?.takeLast(8) ?: "--:--:--",
                             fontSize = 11.sp,
                             color = colors.textMuted
                         )
                         IconButton(onClick = onRefreshIntraday, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Default.Refresh, contentDescription = "刷新", tint = colors.textSecondary, modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Outlined.Refresh,
+                                contentDescription = "刷新",
+                                tint = colors.textSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     (state.intraday?.items ?: emptyList()).forEach { item ->
                         val pctCol = if (item.pctChg >= 0) colors.up else colors.down
                         Column(
                             modifier = Modifier
-                                .width(148.dp)
-                                .clip(RoundedCornerShape(8.dp))
+                                .width(154.dp)
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(if (item.featured) colors.accentSoft else colors.subtleBg)
-                                .border(1.dp, if (item.featured) colors.accent.copy(alpha = 0.5f) else colors.border, RoundedCornerShape(8.dp))
                                 .clickable { if (item.basketId != "other") onSelectBasket(item.basketId) }
-                                .padding(8.dp)
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(item.name, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = colors.textPrimary, modifier = Modifier.weight(1f))
+                                Text(
+                                    item.name,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = colors.textPrimary,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 if (item.isSurge) {
-                                    Icon(Icons.Default.LocalFireDepartment, contentDescription = "放量", tint = colors.up, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(colors.upSoft)
+                                            .padding(horizontal = 5.dp, vertical = 1.dp)
+                                    ) {
+                                        Text(
+                                            "放量",
+                                            fontSize = 9.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.up
+                                        )
+                                    }
                                 }
                             }
+                            Spacer(Modifier.height(4.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                Text(
+                                    text = String.format("%.3f", item.price),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.textPrimary
+                                )
+                                Text(
+                                    text = "${if (item.pctChg > 0) "+" else ""}${item.pctChg}%",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = pctCol
+                                )
+                            }
+                            Spacer(Modifier.height(2.dp))
                             Text(
-                                text = "${String.format("%.3f", item.price)} (${if (item.pctChg > 0) "+" else ""}${item.pctChg}%)",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = pctCol
-                            )
-                            Text(
-                                text = "额 ${item.amountYi}亿 · 量比 ${item.volumeRatio?.let { "${it}x" } ?: "--"}",
+                                text = "量比 ${item.volumeRatio?.let { "${it}x" } ?: "--"}  额 ${item.amountYi}亿",
                                 fontSize = 10.sp,
                                 color = if (item.isSurge) colors.up else colors.textMuted
                             )
@@ -148,7 +192,7 @@ fun DashboardScreen(
             }
         }
 
-        // 2. Basket Selector (Featured HK Biopharma first!)
+        // 2. Basket Selector Pills
         item {
             val baskets = state.manifest?.baskets ?: emptyList()
             Row(
@@ -165,82 +209,119 @@ fun DashboardScreen(
             }
         }
 
-        // 3. Main Candlestick + Flow Chart Card
+        // 3. Main Hero Chart Sheet
         item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .background(colors.cardBg)
-                    .border(1.dp, colors.border, RoundedCornerShape(12.dp))
-                    .padding(12.dp)
+                    .padding(16.dp)
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = activeSeries?.basketName ?: "港股创新药",
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = activeSeries?.benchmarkName ?: "--",
+                            fontSize = 11.sp,
+                            color = colors.textMuted
+                        )
+                    }
+                    visibleStats?.let { st ->
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = "区间累计",
+                                fontSize = 11.sp,
+                                color = colors.textMuted
+                            )
+                            Text(
+                                text = "${SeriesAggregator.formatYi(st.visibleSumYi)} 亿",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (st.visibleSumYi >= 0) colors.up else colors.down
+                            )
+                        }
+                    }
+                }
+
+                visibleStats?.let { st ->
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = SeriesAggregator.formatYi(st.latestFlowYi),
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (st.latestFlowYi >= 0) colors.up else colors.down
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = "亿",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (st.latestFlowYi >= 0) colors.up else colors.down,
+                            modifier = Modifier.padding(bottom = 4.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "${st.latestPeriod} (${st.count}根)",
+                            fontSize = 11.sp,
+                            color = colors.textMuted,
+                            modifier = Modifier.padding(bottom = 5.dp)
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                // Period & MA controls
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${activeSeries?.basketName ?: "港股创新药"} 资金流向",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = colors.textPrimary
-                        )
-                        Text(
-                            text = "基准：${activeSeries?.benchmarkName ?: "--"}",
-                            fontSize = 11.sp,
-                            color = colors.textMuted
-                        )
-                    }
-                }
-
-                visibleStats?.let { st ->
-                    Spacer(Modifier.height(6.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(colors.subtleBg)
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(
-                            text = "当期(${st.latestPeriod}): ${SeriesAggregator.formatYi(st.latestFlowYi)}亿",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (st.latestFlowYi >= 0) colors.up else colors.down
-                        )
-                        Text(
-                            text = "可见(${st.count}根): ${SeriesAggregator.formatYi(st.visibleSumYi)}亿",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (st.visibleSumYi >= 0) colors.up else colors.down
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                // Period & MA controls
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    PeriodFreq.entries.forEach { f ->
-                        val active = f == freq
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (active) colors.textPrimary else colors.subtleBg)
-                                .clickable { freq = f }
-                                .padding(horizontal = 10.dp, vertical = 5.dp)
-                        ) {
-                            Text(f.label, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (active) colors.cardBg else colors.textSecondary)
+                        PeriodFreq.entries.forEach { f ->
+                            val active = f == freq
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (active) colors.textPrimary else Color.Transparent)
+                                    .clickable { freq = f }
+                                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    f.label,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (active) colors.cardBg else colors.textSecondary
+                                )
+                            }
                         }
                     }
-                    MaToggle("MA30", showMa30, colors.ma30) { showMa30 = !showMa30 }
-                    MaToggle("MA60", showMa60, colors.ma60) { showMa60 = !showMa60 }
-                    MaToggle("MA250", showMa250, colors.ma250) { showMa250 = !showMa250 }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MaLegendDot("MA30", showMa30, colors.ma30) { showMa30 = !showMa30 }
+                        MaLegendDot("MA60", showMa60, colors.ma60) { showMa60 = !showMa60 }
+                        MaLegendDot("MA250", showMa250, colors.ma250) { showMa250 = !showMa250 }
+                    }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
 
                 CandlestickFlowChart(
                     candles = candles,
@@ -249,63 +330,70 @@ fun DashboardScreen(
                     showMa250 = showMa250,
                     onVisibleStatsChanged = { visibleStats = it }
                 )
-
-                Text(
-                    text = "手势：单指左右拖动 · 双指捏合缩放 · 长按十字准星看单日明细",
-                    fontSize = 10.sp,
-                    color = colors.textMuted
-                )
             }
         }
 
-        // 4. Stock Connect Quick Card
+        // 4. Stock Connect Quick Strip
         state.stockConnect?.let { sc ->
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(colors.cardBg)
-                        .border(1.dp, colors.border, RoundedCornerShape(12.dp))
                         .clickable { onOpenStockConnect() }
-                        .padding(12.dp),
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("南向净买入 (${sc.latestSouthbound?.date ?: "--"})", fontSize = 11.sp, color = colors.textMuted)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("南向港股通", fontSize = 11.sp, color = colors.textMuted)
+                        Spacer(Modifier.height(2.dp))
                         val sb = sc.latestSouthbound?.netBuyYi
                         Text(
                             text = "${SeriesAggregator.formatYi(sb)} 亿港元",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = if ((sb ?: 0.0) >= 0) colors.up else colors.down
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("北向总成交 (${sc.latestNorthbound?.date ?: "--"})", fontSize = 11.sp, color = colors.textMuted)
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .width(0.5.dp)
+                            .height(34.dp)
+                            .background(colors.border)
+                    )
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                        Text("北向总成交", fontSize = 11.sp, color = colors.textMuted)
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            text = "${sc.latestNorthbound?.totalAmtYi?.let { String.format("%.1f", it) } ?: "--"} 亿 (${sc.latestNorthbound?.activityRatio20d ?: "--"}x)",
-                            fontSize = 13.sp,
+                            text = "${sc.latestNorthbound?.totalAmtYi?.let { String.format("%.1f", it) } ?: "--"} 亿",
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary
+                        )
+                        Text(
+                            text = "活跃度 ${sc.latestNorthbound?.activityRatio20d ?: "--"}x",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = colors.accent
                         )
                     }
                 }
             }
         }
 
-        // 5. Basket Breakdown Card
+        // 5. Basket Constituent Breakdown Sheet
         activeSeries?.let { series ->
             item {
                 val items = if (breakdownExpanded) series.breakdown else series.breakdown.take(6)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(colors.cardBg)
-                        .border(1.dp, colors.border, RoundedCornerShape(12.dp))
-                        .padding(12.dp)
+                        .padding(16.dp)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -313,36 +401,50 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${series.basketName} 篮子成分 (${series.etfCount}只)",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
+                            text = "成分 ETF 拆解 (${series.etfCount}只)",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
                             color = colors.textPrimary
                         )
                         Text(series.latestDate ?: "--", fontSize = 11.sp, color = colors.textMuted)
                     }
                     Spacer(Modifier.height(8.dp))
-                    items.forEach { bd ->
+                    items.forEachIndexed { idx, bd ->
+                        if (idx > 0) {
+                            HorizontalDivider(thickness = 0.5.dp, color = colors.border)
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 6.dp),
+                                .padding(vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(bd.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${bd.code} · 规模 ${bd.aumYi}亿", fontSize = 10.sp, color = colors.textMuted)
+                                Text(
+                                    bd.name,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    "${bd.code}  规模 ${bd.aumYi}亿",
+                                    fontSize = 11.sp,
+                                    color = colors.textMuted
+                                )
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     text = "${SeriesAggregator.formatYi(bd.netFlowYi)} 亿",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = if (bd.netFlowYi > 0) colors.up else if (bd.netFlowYi < 0) colors.down else colors.textMuted
                                 )
                                 Text(
                                     text = "${SeriesAggregator.formatYi(bd.shareChangeYi)} 亿份",
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     color = colors.textMuted
                                 )
                             }
@@ -350,7 +452,12 @@ fun DashboardScreen(
                     }
                     if (series.breakdown.size > 6) {
                         TextButton(onClick = { breakdownExpanded = !breakdownExpanded }) {
-                            Text(if (breakdownExpanded) "收起" else "显示全部 ${series.breakdown.size} 只", fontSize = 12.sp, color = colors.accent)
+                            Text(
+                                if (breakdownExpanded) "收起" else "查看全部 ${series.breakdown.size} 只",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.accent
+                            )
                         }
                     }
                 }
@@ -364,44 +471,46 @@ fun DashboardScreen(
 @Composable
 private fun BasketChip(item: BasketManifestItem, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalRadarColors.current
-    val bg = when {
-        selected && item.featured -> colors.accent
-        selected -> colors.textPrimary
-        item.featured -> colors.accentSoft
-        else -> colors.cardBg
-    }
+    val bg = if (selected) colors.accent else colors.cardBg
     val fg = if (selected) Color.White else colors.textPrimary
-    val flowColor = if (selected) Color.White.copy(alpha = 0.9f) else if (item.latestFlowYi >= 0) colors.up else colors.down
+    val flowColor = if (selected) Color.White.copy(alpha = 0.92f) else if (item.latestFlowYi >= 0) colors.up else colors.down
 
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(50))
             .background(bg)
-            .border(1.dp, if (item.featured) colors.accent else colors.border, RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 13.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (item.featured) {
-            Icon(Icons.Default.Star, contentDescription = null, tint = if (selected) Color.White else colors.accent, modifier = Modifier.size(13.dp))
-            Spacer(Modifier.width(3.dp))
-        }
         Text(item.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = fg)
         Spacer(Modifier.width(5.dp))
-        Text("${SeriesAggregator.formatYi(item.latestFlowYi)}亿", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = flowColor)
+        Text("${SeriesAggregator.formatYi(item.latestFlowYi)}亿", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = flowColor)
     }
 }
 
 @Composable
-private fun MaToggle(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
+private fun MaLegendDot(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
     val colors = LocalRadarColors.current
-    Box(
+    Row(
         modifier = Modifier
             .clip(RoundedCornerShape(6.dp))
-            .border(1.dp, if (active) color else colors.border, RoundedCornerShape(6.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 5.dp)
+            .padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (active) color else colors.textMuted)
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(if (active) color else colors.textMuted.copy(alpha = 0.35f))
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            label,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (active) colors.textPrimary else colors.textMuted
+        )
     }
 }

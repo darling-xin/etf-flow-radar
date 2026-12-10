@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Download, Star } from "lucide-react";
+import { ChevronDown, ChevronUp, Download } from "lucide-react";
 import type { CrossBasketData, PeriodFreq } from "../types/data";
 import { exportCrossBasketExcel } from "../utils/excel";
 import { formatYi } from "../utils/series";
@@ -24,27 +24,27 @@ export function CrossBasketTable({ data }: Props) {
   const visibleRows = expanded ? rows.slice(0, 60) : rows.slice(0, 12);
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div className="sheet p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-[var(--text-primary)]">
-            跨篮子资金净流入汇总表（亿元）
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">
+            跨篮子资金净流入汇总（亿元）
           </h3>
-          <p className="text-xs text-[var(--text-muted)]">
-            港股创新药置顶对照，右侧「7宽基合计」严格对应 7 大宽基，不混入行业/跨境。
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            港股创新药置顶对照，右侧「7宽基合计」仅统计 7 大宽基，不混入行业与跨境篮子。
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5">
+          <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-1">
             {FREQS.map((f) => (
               <button
                 key={f.value}
                 onClick={() => setFreq(f.value)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs transition-all cursor-pointer ${
                   freq === f.value
-                    ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs"
-                    : "text-[var(--text-secondary)]"
+                    ? "bg-[var(--bg-card)] font-semibold text-[var(--accent)] shadow-xs"
+                    : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {f.label}
@@ -55,7 +55,7 @@ export function CrossBasketTable({ data }: Props) {
           {rows.length > 12 && (
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
             >
               {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               {expanded ? "收起" : "展开"}
@@ -64,15 +64,15 @@ export function CrossBasketTable({ data }: Props) {
 
           <button
             onClick={() => exportCrossBasketExcel(data, freq)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
-            下载 Excel
+            导出 Excel
           </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
+      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
         <table className="w-full border-collapse text-xs">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
@@ -86,32 +86,34 @@ export function CrossBasketTable({ data }: Props) {
                     col.featured ? "bg-[var(--accent-soft)] text-[var(--accent)]" : ""
                   }`}
                 >
-                  <span className="inline-flex items-center gap-1">
-                    {col.featured && <Star className="h-3 w-3 fill-[var(--accent)]" />}
-                    {col.name}
-                  </span>
+                  {col.name}
                 </th>
               ))}
-              <th className="sticky right-0 z-10 border-l border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2.5 text-right font-bold whitespace-nowrap">
+              <th className="sticky right-0 z-10 border-l border-[var(--border)] bg-[var(--bg-subtle)] px-3 py-2.5 text-right font-semibold whitespace-nowrap">
                 7宽基合计
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border)]/60">
+          <tbody className="divide-y divide-[var(--border)]">
             {visibleRows.map((row) => (
-              <tr key={row.period} className="hover:bg-[var(--bg-subtle)]/50">
-                <td className="num sticky left-0 z-10 bg-[var(--bg-card)] px-3 py-2 font-medium text-[var(--text-secondary)] whitespace-nowrap">
+              <tr key={row.period} className="hover:bg-[var(--bg-subtle)]/40">
+                <td className="num sticky left-0 z-10 bg-[var(--bg-card)] px-3 py-2.5 font-medium text-[var(--text-secondary)] whitespace-nowrap">
                   {row.period}
                   {freq === "W" ? " 周" : ""}
                 </td>
                 {data.columns.map((col) => {
                   const val = row.values[col.id] ?? 0;
-                  const cls = val > 0 ? "text-[var(--up)]" : val < 0 ? "text-[var(--down)]" : "text-[var(--text-muted)]";
+                  const cls =
+                    val > 0
+                      ? "text-[var(--up)]"
+                      : val < 0
+                        ? "text-[var(--down)]"
+                        : "text-[var(--text-muted)]";
                   return (
                     <td
                       key={col.id}
-                      className={`num px-3 py-2 text-right font-medium whitespace-nowrap ${cls} ${
-                        col.featured ? "bg-[var(--accent-soft)]/30" : ""
+                      className={`num px-3 py-2.5 text-right font-medium whitespace-nowrap ${cls} ${
+                        col.featured ? "bg-[var(--accent-soft)]/35" : ""
                       }`}
                     >
                       {formatYi(val)}
@@ -119,7 +121,7 @@ export function CrossBasketTable({ data }: Props) {
                   );
                 })}
                 <td
-                  className={`num sticky right-0 z-10 border-l border-[var(--border)] px-3 py-2 text-right font-bold whitespace-nowrap ${
+                  className={`num sticky right-0 z-10 border-l border-[var(--border)] px-3 py-2.5 text-right font-semibold whitespace-nowrap ${
                     row.broad_total > 0
                       ? "bg-[var(--up-soft)] text-[var(--up)]"
                       : row.broad_total < 0

@@ -71,7 +71,7 @@ fun SouthboundChart(
             }
         }
         if (started) {
-            drawPath(path, Color(0xFF2563EB), style = Stroke(width = 3f))
+            drawPath(path, colors.accent, style = Stroke(width = 3f))
         }
 
         // Net buy bars
@@ -129,7 +129,7 @@ fun NorthboundChart(
             val cx = leftPad + stepW * (i + 0.5f)
             val h = ((amt / maxAmt) * topH).toFloat().coerceAtLeast(1.5f)
             drawRect(
-                color = Color(0xFF3B82F6).copy(alpha = 0.72f),
+                color = colors.accent.copy(alpha = 0.72f),
                 topLeft = Offset(cx - barW / 2f, 10f + topH - h),
                 size = Size(barW, h)
             )

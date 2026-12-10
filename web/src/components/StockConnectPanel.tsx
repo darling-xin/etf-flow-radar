@@ -31,7 +31,6 @@ export function StockConnectPanel({ data, isDark }: Props) {
   const nbChartRef = useRef<HTMLDivElement | null>(null);
   const nbInstanceRef = useRef<echarts.ECharts | null>(null);
 
-  // Aggregate Southbound by freq + merge benchmark close
   const sbAgg = useMemo(() => {
     const benchMap = new Map<string, number>();
     for (const [d, close] of data.hk_benchmarks[benchKey] || []) {
@@ -71,7 +70,6 @@ export function StockConnectPanel({ data, isDark }: Props) {
     }));
   }, [data.southbound, data.hk_benchmarks, freq, benchKey]);
 
-  // Render Southbound chart
   useEffect(() => {
     if (subTab !== "southbound" || !sbChartRef.current) return;
     if (!sbInstanceRef.current) {
@@ -79,11 +77,12 @@ export function StockConnectPanel({ data, isDark }: Props) {
     }
     const chart = sbInstanceRef.current;
 
-    const upColor = isDark ? "#ef4d4f" : "#d9383a";
-    const downColor = isDark ? "#24b472" : "#169c5e";
-    const gridLine = isDark ? "#242934" : "#ebe8e0";
-    const labelColor = isDark ? "#a1a9b8" : "#5c6370";
-    const accentColor = isDark ? "#e89b3c" : "#b86e14";
+    const upColor = isDark ? "#f0605b" : "#df4843";
+    const downColor = isDark ? "#24b982" : "#169a6b";
+    const gridLine = isDark ? "#222c3c" : "#edf2f7";
+    const labelColor = isDark ? "#9fb0c5" : "#66768a";
+    const accentColor = isDark ? "#4aa3f5" : "#1b78d0";
+    const cumColor = isDark ? "#f5a44d" : "#e58a2b";
 
     const defaultCount = freq === "D" ? 120 : freq === "W" ? 78 : 60;
     const startIdx = Math.max(0, sbAgg.length - defaultCount);
@@ -108,9 +107,9 @@ export function StockConnectPanel({ data, isDark }: Props) {
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "cross" },
-          backgroundColor: isDark ? "rgba(25,28,34,0.95)" : "rgba(255,255,255,0.96)",
-          borderColor: isDark ? "#2c313d" : "#e4dfd3",
-          textStyle: { color: isDark ? "#edf0f5" : "#1a1d24", fontSize: 12 },
+          backgroundColor: isDark ? "rgba(22,29,39,0.96)" : "rgba(255,255,255,0.98)",
+          borderColor: isDark ? "#253042" : "#e9eff6",
+          textStyle: { color: isDark ? "#edf2f8" : "#141e2b", fontSize: 12 },
           formatter: (params: unknown) => {
             const list = Array.isArray(params) ? params : [];
             if (!list.length) return "";
@@ -118,10 +117,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
             if (!r) return "";
             const cls = r.netBuy >= 0 ? upColor : downColor;
             return `
-              <div style="font-variant-numeric: tabular-nums; line-height:1.5;">
+              <div style="font-variant-numeric: tabular-nums; line-height:1.55;">
                 <div style="font-weight:700;">${r.period}</div>
                 <div>南向净买入: <b style="color:${cls};">${formatYi(r.netBuy)} 亿港元</b></div>
-                <div>沪市港股通: ${formatYi(r.shNet)} 亿 · 深市港股通: ${formatYi(r.szNet)} 亿</div>
+                <div>沪 ${formatYi(r.shNet)} 亿 &nbsp; 深 ${formatYi(r.szNet)} 亿</div>
                 <div>${benchTitle}: <b>${r.benchClose ?? "--"}</b></div>
                 <div style="color:${labelColor}; font-size:11px;">历史累计净买入: ${r.cumNet?.toFixed(1) ?? "--"} 亿</div>
               </div>
@@ -146,10 +145,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
           },
           {
             name: "累计净买(亿)",
-            nameTextStyle: { color: accentColor, fontSize: 10 },
+            nameTextStyle: { color: cumColor, fontSize: 10 },
             scale: true,
             splitLine: { show: false },
-            axisLabel: { color: accentColor, fontSize: 10 },
+            axisLabel: { color: cumColor, fontSize: 10 },
           },
           {
             gridIndex: 1,
@@ -169,6 +168,8 @@ export function StockConnectPanel({ data, isDark }: Props) {
             start: startPct,
             end: 100,
             borderColor: gridLine,
+            fillerColor: isDark ? "rgba(74,163,245,0.16)" : "rgba(27,120,208,0.10)",
+            handleStyle: { color: accentColor },
           },
         ],
         series: [
@@ -177,7 +178,7 @@ export function StockConnectPanel({ data, isDark }: Props) {
             type: "line",
             yAxisIndex: 0,
             symbol: "none",
-            lineStyle: { width: 1.8, color: isDark ? "#60a5fa" : "#2563eb" },
+            lineStyle: { width: 1.8, color: accentColor },
             data: sbAgg.map((r) => r.benchClose),
           },
           {
@@ -185,7 +186,7 @@ export function StockConnectPanel({ data, isDark }: Props) {
             type: "line",
             yAxisIndex: 1,
             symbol: "none",
-            lineStyle: { width: 1.6, type: "dashed", color: accentColor },
+            lineStyle: { width: 1.5, type: "dashed", color: cumColor },
             data: sbAgg.map((r) => r.cumNet),
           },
           {
@@ -230,7 +231,6 @@ export function StockConnectPanel({ data, isDark }: Props) {
     return () => window.removeEventListener("resize", onResize);
   }, [subTab, sbAgg, isDark, benchKey, freq]);
 
-  // Render Northbound chart (with 2024-08-19 cutoff line)
   useEffect(() => {
     if (subTab !== "northbound" || !nbChartRef.current) return;
     if (!nbInstanceRef.current) {
@@ -238,11 +238,12 @@ export function StockConnectPanel({ data, isDark }: Props) {
     }
     const chart = nbInstanceRef.current;
 
-    const upColor = isDark ? "#ef4d4f" : "#d9383a";
-    const downColor = isDark ? "#24b472" : "#169c5e";
-    const gridLine = isDark ? "#242934" : "#ebe8e0";
-    const labelColor = isDark ? "#a1a9b8" : "#5c6370";
-    const accentColor = isDark ? "#e89b3c" : "#b86e14";
+    const upColor = isDark ? "#f0605b" : "#df4843";
+    const downColor = isDark ? "#24b982" : "#169a6b";
+    const gridLine = isDark ? "#222c3c" : "#edf2f7";
+    const labelColor = isDark ? "#9fb0c5" : "#66768a";
+    const accentColor = isDark ? "#4aa3f5" : "#1b78d0";
+    const lineColor = isDark ? "#f5a44d" : "#e58a2b";
 
     const recs = data.northbound;
     const dates = recs.map((r) => r[0]);
@@ -255,9 +256,9 @@ export function StockConnectPanel({ data, isDark }: Props) {
         tooltip: {
           trigger: "axis",
           axisPointer: { type: "cross" },
-          backgroundColor: isDark ? "rgba(25,28,34,0.95)" : "rgba(255,255,255,0.96)",
-          borderColor: isDark ? "#2c313d" : "#e4dfd3",
-          textStyle: { color: isDark ? "#edf0f5" : "#1a1d24", fontSize: 12 },
+          backgroundColor: isDark ? "rgba(22,29,39,0.96)" : "rgba(255,255,255,0.98)",
+          borderColor: isDark ? "#253042" : "#e9eff6",
+          textStyle: { color: isDark ? "#edf2f8" : "#141e2b", fontSize: 12 },
           formatter: (params: unknown) => {
             const list = Array.isArray(params) ? params : [];
             if (!list.length) return "";
@@ -266,10 +267,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
             const [d, netBuy, totalAmt, shAmt, szAmt, ratio] = r;
             const isPost = d >= data.northbound_cutoff_date;
             return `
-              <div style="font-variant-numeric: tabular-nums; line-height:1.5;">
+              <div style="font-variant-numeric: tabular-nums; line-height:1.55;">
                 <div style="font-weight:700;">${d} ${isPost ? "(现行成交额口径)" : "(历史净买入口径)"}</div>
                 <div>北向总成交额: <b>${totalAmt?.toFixed(2) ?? "--"} 亿元</b></div>
-                <div>沪股通: ${shAmt?.toFixed(1) ?? "--"} 亿 · 深股通: ${szAmt?.toFixed(1) ?? "--"} 亿</div>
+                <div>沪股通 ${shAmt?.toFixed(1) ?? "--"} 亿 &nbsp; 深股通 ${szAmt?.toFixed(1) ?? "--"} 亿</div>
                 <div>20日均额活跃度: <b style="color:${accentColor};">${ratio?.toFixed(2) ?? "--"}x</b></div>
                 ${
                   !isPost && netBuy !== null
@@ -298,10 +299,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
           },
           {
             name: "20日活跃度(x)",
-            nameTextStyle: { color: accentColor, fontSize: 10 },
+            nameTextStyle: { color: lineColor, fontSize: 10 },
             scale: true,
             splitLine: { show: false },
-            axisLabel: { color: accentColor, fontSize: 10, formatter: (v: number) => `${v}x` },
+            axisLabel: { color: lineColor, fontSize: 10, formatter: (v: number) => `${v}x` },
           },
           {
             gridIndex: 1,
@@ -315,21 +316,31 @@ export function StockConnectPanel({ data, isDark }: Props) {
         ],
         dataZoom: [
           { type: "inside", xAxisIndex: [0, 1], start: startPct, end: 100 },
-          { type: "slider", xAxisIndex: [0, 1], top: "91%", height: 20, start: startPct, end: 100, borderColor: gridLine },
+          {
+            type: "slider",
+            xAxisIndex: [0, 1],
+            top: "91%",
+            height: 20,
+            start: startPct,
+            end: 100,
+            borderColor: gridLine,
+            fillerColor: isDark ? "rgba(74,163,245,0.16)" : "rgba(27,120,208,0.10)",
+            handleStyle: { color: accentColor },
+          },
         ],
         series: [
           {
             name: "北向总成交额",
             type: "bar",
             yAxisIndex: 0,
-            itemStyle: { color: isDark ? "rgba(96, 165, 250, 0.72)" : "rgba(37, 99, 235, 0.68)" },
+            itemStyle: { color: isDark ? "rgba(74, 163, 245, 0.65)" : "rgba(27, 120, 208, 0.68)" },
             data: recs.map((r) => r[2]),
             markLine:
               cutoffIdx >= 0
                 ? {
                     symbol: "none",
-                    label: { formatter: "2024-08-19 停披日频净买入", color: accentColor, fontSize: 10 },
-                    lineStyle: { color: accentColor, type: "dashed", width: 1.5 },
+                    label: { formatter: "2024-08-19 停披日频净买入", color: lineColor, fontSize: 10 },
+                    lineStyle: { color: lineColor, type: "dashed", width: 1.5 },
                     data: [{ xAxis: cutoffIdx }],
                   }
                 : undefined,
@@ -339,7 +350,7 @@ export function StockConnectPanel({ data, isDark }: Props) {
             type: "line",
             yAxisIndex: 1,
             symbol: "none",
-            lineStyle: { width: 1.5, color: accentColor },
+            lineStyle: { width: 1.5, color: lineColor },
             data: recs.map((r) => r[5]),
           },
           {
@@ -376,77 +387,79 @@ export function StockConnectPanel({ data, isDark }: Props) {
   const nbLatest = data.latest_northbound;
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Top KPI summary cards */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="flex flex-col gap-5">
+      {/* Top KPI summary switch cards */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div
           onClick={() => setSubTab("southbound")}
-          className={`rounded-xl border p-4 cursor-pointer transition-all ${
+          className={`sheet cursor-pointer overflow-hidden transition-all ${
             subTab === "southbound"
-              ? "border-[var(--accent)] bg-[var(--bg-card)] shadow-sm"
-              : "border-[var(--border)] bg-[var(--bg-card)] opacity-85 hover:opacity-100"
-          }`}
+              ? "border-t-[3px] border-t-[var(--accent)]"
+              : "opacity-80 hover:opacity-100"
+          } p-5`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[var(--text-primary)]">南向资金（港股通）</span>
+            <span className="text-sm font-semibold text-[var(--text-primary)]">南向资金（港股通）</span>
             <span className="num text-xs text-[var(--text-muted)]">{sbLatest?.date ?? "--"}</span>
           </div>
           <div className="num mt-2 flex items-baseline gap-4">
             <span
-              className={`text-2xl font-bold ${
+              className={`text-2xl font-semibold tracking-tight ${
                 (sbLatest?.net_buy_yi ?? 0) >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"
               }`}
             >
               {formatYi(sbLatest?.net_buy_yi)} 亿港元
             </span>
             <span className="text-xs text-[var(--text-secondary)]">
-              沪 {formatYi(sbLatest?.sh_net_yi)} · 深 {formatYi(sbLatest?.sz_net_yi)}
+              沪 {formatYi(sbLatest?.sh_net_yi)}&nbsp;&nbsp;深 {formatYi(sbLatest?.sz_net_yi)}
             </span>
           </div>
-          <div className="num mt-1 text-xs text-[var(--text-muted)]">
-            成交额 {sbLatest?.total_amt_yi?.toFixed(1) ?? "--"} 亿 · 历史累计 {sbLatest?.cum_net_yi?.toFixed(0) ?? "--"} 亿
+          <div className="num mt-1.5 text-xs text-[var(--text-muted)]">
+            成交额 {sbLatest?.total_amt_yi?.toFixed(1) ?? "--"} 亿&nbsp;&nbsp;历史累计{" "}
+            {sbLatest?.cum_net_yi?.toFixed(0) ?? "--"} 亿
           </div>
         </div>
 
         <div
           onClick={() => setSubTab("northbound")}
-          className={`rounded-xl border p-4 cursor-pointer transition-all ${
+          className={`sheet cursor-pointer overflow-hidden transition-all ${
             subTab === "northbound"
-              ? "border-[var(--accent)] bg-[var(--bg-card)] shadow-sm"
-              : "border-[var(--border)] bg-[var(--bg-card)] opacity-85 hover:opacity-100"
-          }`}
+              ? "border-t-[3px] border-t-[var(--accent)]"
+              : "opacity-80 hover:opacity-100"
+          } p-5`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-[var(--text-primary)]">北向资金（陆股通 · 成交口径）</span>
+            <span className="text-sm font-semibold text-[var(--text-primary)]">北向资金（陆股通成交口径）</span>
             <span className="num text-xs text-[var(--text-muted)]">{nbLatest?.date ?? "--"}</span>
           </div>
           <div className="num mt-2 flex items-baseline gap-4">
-            <span className="text-2xl font-bold text-[var(--text-primary)]">
+            <span className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               {nbLatest?.total_amt_yi?.toFixed(2) ?? "--"} 亿元
             </span>
             <span className="text-xs font-semibold text-[var(--accent)]">
               20日均额 {nbLatest?.activity_ratio_20d?.toFixed(2) ?? "--"}x
             </span>
           </div>
-          <div className="num mt-1 text-xs text-[var(--text-muted)]">
-            沪股通 {nbLatest?.sh_amt_yi?.toFixed(1) ?? "--"} 亿 · 深股通 {nbLatest?.sz_amt_yi?.toFixed(1) ?? "--"} 亿（2024-08-19起仅披成交额）
+          <div className="num mt-1.5 text-xs text-[var(--text-muted)]">
+            沪股通 {nbLatest?.sh_amt_yi?.toFixed(1) ?? "--"} 亿&nbsp;&nbsp;深股通{" "}
+            {nbLatest?.sz_amt_yi?.toFixed(1) ?? "--"} 亿（2024-08-19起仅披成交额）
           </div>
         </div>
       </div>
 
       {/* Sub-view content */}
       {subTab === "southbound" ? (
-        <div className="flex flex-col gap-4">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col gap-5">
+          <div className="sheet p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[var(--text-primary)]">
-                  南向资金净买入与港股基准联动图
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                  南向净买入与港股基准联动
                 </h3>
                 {visibleSum && (
                   <div className="num mt-1 flex flex-wrap gap-4 text-xs">
                     <span>
-                      可见区间累计净买入：
+                      区间累计净买入：
                       <strong className={visibleSum.sum >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}>
                         {formatYi(visibleSum.sum)} 亿港元
                       </strong>
@@ -459,10 +472,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5">
+                <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-1">
                   {(
                     [
-                      { k: "hk_biopharma", l: "港股创新药(513120)" },
+                      { k: "hk_biopharma", l: "港股创新药" },
                       { k: "hstech", l: "恒生科技" },
                       { k: "hsi", l: "恒生指数" },
                     ] as const
@@ -470,10 +483,10 @@ export function StockConnectPanel({ data, isDark }: Props) {
                     <button
                       key={b.k}
                       onClick={() => setBenchKey(b.k)}
-                      className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer ${
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
                         benchKey === b.k
-                          ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-secondary)]"
+                          ? "bg-[var(--accent)] text-white shadow-xs"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {b.l}
@@ -481,15 +494,15 @@ export function StockConnectPanel({ data, isDark }: Props) {
                   ))}
                 </div>
 
-                <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5">
+                <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-1">
                   {FREQS.map((f) => (
                     <button
                       key={f.value}
                       onClick={() => setFreq(f.value)}
-                      className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer ${
+                      className={`rounded-md px-2.5 py-1 text-xs transition-all cursor-pointer ${
                         freq === f.value
-                          ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs"
-                          : "text-[var(--text-secondary)]"
+                          ? "bg-[var(--bg-card)] font-semibold text-[var(--accent)] shadow-xs"
+                          : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {f.label}
@@ -499,39 +512,43 @@ export function StockConnectPanel({ data, isDark }: Props) {
 
                 <button
                   onClick={() => exportSouthboundExcel(data.southbound)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--bg-hover)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
                 >
-                  <Download className="h-3.5 w-3.5" /> Excel
+                  <Download className="h-3.5 w-3.5" /> 导出 Excel
                 </button>
               </div>
             </div>
 
-            <div ref={sbChartRef} className="mt-2 h-[380px] w-full" />
+            <div ref={sbChartRef} className="mt-3 h-[380px] w-full" />
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-            <h4 className="mb-2 text-sm font-bold text-[var(--text-primary)]">近期南向资金明细（近 15 日）</h4>
+          <div className="sheet p-5">
+            <h4 className="mb-3 text-[15px] font-semibold text-[var(--text-primary)]">
+              近期交易日明细（近 15 日）
+            </h4>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[var(--border)] text-[var(--text-muted)]">
-                    <th className="py-2 pr-2">日期</th>
-                    <th className="py-2 px-2 text-right">净买入(亿港元)</th>
-                    <th className="py-2 px-2 text-right">沪市港股通</th>
-                    <th className="py-2 px-2 text-right">深市港股通</th>
-                    <th className="py-2 pl-2 text-right">总成交额</th>
+                  <tr className="border-b border-[var(--border)] text-xs text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-3 font-medium">日期</th>
+                    <th className="py-2.5 px-3 text-right font-medium">净买入(亿港元)</th>
+                    <th className="py-2.5 px-3 text-right font-medium">沪市港股通</th>
+                    <th className="py-2.5 px-3 text-right font-medium">深市港股通</th>
+                    <th className="py-2.5 pl-3 text-right font-medium">总成交额</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border)]/50">
+                <tbody className="divide-y divide-[var(--border)]">
                   {[...data.southbound].reverse().slice(0, 15).map((r) => {
                     const cls = (r[1] ?? 0) >= 0 ? "text-[var(--up)]" : "text-[var(--down)]";
                     return (
-                      <tr key={r[0]}>
-                        <td className="num py-2 pr-2 text-[var(--text-secondary)]">{r[0]}</td>
-                        <td className={`num py-2 px-2 text-right font-bold ${cls}`}>{formatYi(r[1])}</td>
-                        <td className="num py-2 px-2 text-right text-[var(--text-primary)]">{formatYi(r[2])}</td>
-                        <td className="num py-2 px-2 text-right text-[var(--text-primary)]">{formatYi(r[3])}</td>
-                        <td className="num py-2 pl-2 text-right text-[var(--text-secondary)]">{r[4]?.toFixed(1) ?? "--"}</td>
+                      <tr key={r[0]} className="hover:bg-[var(--bg-subtle)]/40">
+                        <td className="num py-2.5 pr-3 text-[var(--text-secondary)]">{r[0]}</td>
+                        <td className={`num py-2.5 px-3 text-right font-semibold ${cls}`}>{formatYi(r[1])}</td>
+                        <td className="num py-2.5 px-3 text-right text-[var(--text-primary)]">{formatYi(r[2])}</td>
+                        <td className="num py-2.5 px-3 text-right text-[var(--text-primary)]">{formatYi(r[3])}</td>
+                        <td className="num py-2.5 pl-3 text-right text-[var(--text-secondary)]">
+                          {r[4]?.toFixed(1) ?? "--"}
+                        </td>
                       </tr>
                     );
                   })}
@@ -542,19 +559,21 @@ export function StockConnectPanel({ data, isDark }: Props) {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-2.5 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3.5 text-xs text-[var(--text-primary)]">
+          <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-primary)]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
             <div>
-              <div className="font-bold">北向资金监管披露口径切换说明（2024-08-19）</div>
+              <div className="font-semibold text-[var(--accent)]">
+                北向资金披露口径说明（2024-08-19 起切换）
+              </div>
               <p className="mt-0.5 text-[var(--text-secondary)]">{data.northbound_note}</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-            <h3 className="text-base font-bold text-[var(--text-primary)]">
-              北向资金每日总成交额 & 20日活跃度（叠加 2024-08-19 前历史净买入）
+          <div className="sheet p-5">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
+              北向每日总成交额与 20 日活跃度（叠加 2024-08-19 前历史净买入）
             </h3>
-            <div ref={nbChartRef} className="mt-2 h-[380px] w-full" />
+            <div ref={nbChartRef} className="mt-3 h-[380px] w-full" />
           </div>
         </div>
       )}

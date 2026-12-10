@@ -27,8 +27,8 @@ import kotlinx.coroutines.launch
 enum class MainTab(val route: String, val label: String) {
     DASHBOARD("dashboard", "看板"),
     STOCK_CONNECT("stock_connect", "南北向"),
-    TABLES("tables", "明细表"),
-    TOP12("top12", "TOP12"),
+    TABLES("tables", "矩阵"),
+    TOP12("top12", "榜单"),
     SETTINGS("settings", "设置")
 }
 

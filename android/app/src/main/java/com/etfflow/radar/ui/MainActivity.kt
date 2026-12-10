@@ -10,31 +10,41 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Leaderboard
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,47 +78,113 @@ class MainActivity : ComponentActivity() {
 
             EtfRadarTheme(themeMode = settings.themeMode) {
                 val colors = LocalRadarColors.current
+                val pageTitle = when (state.activeTab) {
+                    MainTab.DASHBOARD -> "资金雷达"
+                    MainTab.STOCK_CONNECT -> "南北向资金"
+                    MainTab.TABLES -> "明细矩阵"
+                    MainTab.TOP12 -> "全市场资金榜"
+                    MainTab.SETTINGS -> "提醒与设置"
+                }
+
                 Scaffold(
                     containerColor = colors.pageBg,
                     topBar = {
-                        TopAppBar(
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = colors.cardBg,
-                                titleContentColor = colors.textPrimary
-                            ),
-                            title = {
-                                Column {
-                                    Text("ETF Flow Radar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    Text(
-                                        text = state.manifest?.latestTradeDate?.let { "最新数据：$it" } ?: "港股创新药 · 宽基 · 南北向",
-                                        fontSize = 11.sp,
-                                        color = colors.textMuted
-                                    )
+                        Column {
+                            TopAppBar(
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = colors.cardBg,
+                                    titleContentColor = colors.textPrimary
+                                ),
+                                title = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(24.dp)
+                                                .clip(RoundedCornerShape(7.dp))
+                                                .background(colors.accent),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "EF",
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White
+                                            )
+                                        }
+                                        Text(
+                                            text = pageTitle,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.textPrimary
+                                        )
+                                        state.manifest?.latestTradeDate?.let { dt ->
+                                            Spacer(Modifier.width(2.dp))
+                                            Text(
+                                                text = dt,
+                                                fontSize = 12.sp,
+                                                color = colors.textMuted
+                                            )
+                                        }
+                                    }
+                                },
+                                actions = {
+                                    IconButton(onClick = { viewModel.refreshAll(force = true) }) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Refresh,
+                                            contentDescription = "刷新",
+                                            tint = colors.textSecondary
+                                        )
+                                    }
                                 }
-                            },
-                            actions = {
-                                IconButton(onClick = { viewModel.refreshAll(force = true) }) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "刷新", tint = colors.textSecondary)
-                                }
-                            }
-                        )
+                            )
+                            HorizontalDivider(thickness = 0.5.dp, color = colors.border)
+                        }
                     },
                     bottomBar = {
-                        NavigationBar(containerColor = colors.cardBg) {
-                            MainTab.entries.forEach { tab ->
-                                val icon = when (tab) {
-                                    MainTab.DASHBOARD -> Icons.Default.BarChart
-                                    MainTab.STOCK_CONNECT -> Icons.Default.SwapHoriz
-                                    MainTab.TABLES -> Icons.Default.Layers
-                                    MainTab.TOP12 -> Icons.Default.EmojiEvents
-                                    MainTab.SETTINGS -> Icons.Default.Settings
+                        Column {
+                            HorizontalDivider(thickness = 0.5.dp, color = colors.border)
+                            NavigationBar(
+                                containerColor = colors.cardBg,
+                                tonalElevation = 0.dp
+                            ) {
+                                MainTab.entries.forEach { tab ->
+                                    val icon = when (tab) {
+                                        MainTab.DASHBOARD -> Icons.Outlined.GridView
+                                        MainTab.STOCK_CONNECT -> Icons.Outlined.SwapHoriz
+                                        MainTab.TABLES -> Icons.Outlined.TableChart
+                                        MainTab.TOP12 -> Icons.Outlined.Leaderboard
+                                        MainTab.SETTINGS -> Icons.Outlined.Settings
+                                    }
+                                    val selected = state.activeTab == tab
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = { viewModel.selectTab(tab) },
+                                        icon = {
+                                            Icon(
+                                                imageVector = icon,
+                                                contentDescription = tab.label,
+                                                modifier = Modifier.size(21.dp)
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = tab.label,
+                                                fontSize = 11.sp,
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                            )
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = colors.accent,
+                                            selectedTextColor = colors.accent,
+                                            unselectedIconColor = colors.textMuted,
+                                            unselectedTextColor = colors.textMuted,
+                                            indicatorColor = Color.Transparent
+                                        )
+                                    )
                                 }
-                                NavigationBarItem(
-                                    selected = state.activeTab == tab,
-                                    onClick = { viewModel.selectTab(tab) },
-                                    icon = { Icon(icon, contentDescription = tab.label) },
-                                    label = { Text(tab.label, fontSize = 10.sp) }
-                                )
                             }
                         }
                     }
@@ -120,9 +196,9 @@ class MainActivity : ComponentActivity() {
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(colors.upSoft)
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                        .padding(horizontal = 16.dp, vertical = 10.dp)
                                 ) {
-                                    Text(err, fontSize = 11.sp, color = colors.up)
+                                    Text(err, fontSize = 12.sp, color = colors.up)
                                 }
                             }
 

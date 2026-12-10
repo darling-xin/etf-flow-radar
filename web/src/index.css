@@ -1,52 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #f6f6f3;
+  --bg-page: #f6f8fb;
   --bg-card: #ffffff;
-  --bg-subtle: #f1efe9;
-  --bg-hover: #eae6dc;
-  --border: #e4dfd3;
-  --text-primary: #1a1d24;
-  --text-secondary: #5c6370;
-  --text-muted: #8a919e;
-  --accent: #b86e14;
-  --accent-soft: #fdf3e4;
-  --up: #d9383a;
-  --up-soft: rgba(217, 56, 58, 0.11);
-  --down: #169c5e;
-  --down-soft: rgba(22, 156, 94, 0.11);
-  --chart-grid: #ebe8e0;
-  --ma30: #e03e3e;
-  --ma60: #18a058;
-  --ma250: #2b303b;
+  --bg-subtle: #f1f5fa;
+  --bg-hover: #e8eff7;
+  --border: #e9eff6;
+  --text-primary: #141e2b;
+  --text-secondary: #526275;
+  --text-muted: #66768a;
+  --accent: #1b78d0;
+  --accent-soft: #edf5fd;
+  --up: #df4843;
+  --up-soft: #fef1f0;
+  --down: #169a6b;
+  --down-soft: #ecf9f3;
+  --chart-grid: #edf2f7;
+  --ma30: #e58a2b;
+  --ma60: #1b78d0;
+  --ma250: #7c6fd6;
 }
 
 .dark {
-  --bg-page: #111317;
-  --bg-card: #191c22;
-  --bg-subtle: #21252e;
-  --bg-hover: #2a2f3a;
-  --border: #2c313d;
-  --text-primary: #edf0f5;
-  --text-secondary: #a1a9b8;
-  --text-muted: #707887;
-  --accent: #e89b3c;
-  --accent-soft: rgba(232, 155, 60, 0.14);
-  --up: #ef4d4f;
-  --up-soft: rgba(239, 77, 79, 0.16);
-  --down: #24b472;
-  --down-soft: rgba(36, 180, 114, 0.16);
-  --chart-grid: #242934;
-  --ma30: #ff5c5c;
-  --ma60: #2bd47d;
-  --ma250: #d1d5db;
+  --bg-page: #0f141c;
+  --bg-card: #161d27;
+  --bg-subtle: #1e2736;
+  --bg-hover: #263143;
+  --border: #253042;
+  --text-primary: #edf2f8;
+  --text-secondary: #9fb0c5;
+  --text-muted: #708299;
+  --accent: #4aa3f5;
+  --accent-soft: rgba(74, 163, 245, 0.14);
+  --up: #f0605b;
+  --up-soft: rgba(240, 96, 91, 0.16);
+  --down: #24b982;
+  --down-soft: rgba(36, 185, 130, 0.16);
+  --chart-grid: #222c3c;
+  --ma30: #f5a44d;
+  --ma60: #4aa3f5;
+  --ma250: #9d92eb;
 }
 
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.sheet {
+  background-color: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(20, 30, 43, 0.03), 0 4px 16px rgba(20, 30, 43, 0.025);
+}
+
+.dark .sheet {
+  box-shadow: none;
+  border: 1px solid var(--border);
 }
 
 .num {

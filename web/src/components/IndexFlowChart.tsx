@@ -64,27 +64,30 @@ export function IndexFlowChart({ series, isDark }: Props) {
     }
     const chart = instanceRef.current;
 
-    const upColor = isDark ? "#ef4d4f" : "#d9383a";
-    const downColor = isDark ? "#24b472" : "#169c5e";
-    const gridLine = isDark ? "#242934" : "#ebe8e0";
-    const labelColor = isDark ? "#a1a9b8" : "#5c6370";
-    const ma30Color = isDark ? "#ff5c5c" : "#e03e3e";
-    const ma60Color = isDark ? "#2bd47d" : "#18a058";
-    const ma250Color = isDark ? "#d1d5db" : "#2b303b";
+    const upColor = isDark ? "#f0605b" : "#df4843";
+    const downColor = isDark ? "#24b982" : "#169a6b";
+    const gridLine = isDark ? "#222c3c" : "#edf2f7";
+    const labelColor = isDark ? "#9fb0c5" : "#66768a";
+    const ma30Color = isDark ? "#f5a44d" : "#e58a2b";
+    const ma60Color = isDark ? "#4aa3f5" : "#1b78d0";
+    const ma250Color = isDark ? "#9d92eb" : "#7c6fd6";
 
     const periods = candles.map((c) => c.period);
     const klineValues = candles.map((c) => [c.open ?? c.close, c.close, c.low ?? c.close, c.high ?? c.close]);
     const defaultCount = freq === "D" ? 90 : freq === "W" ? 78 : 60;
-    const startPct = candles.length > defaultCount ? Math.max(0, ((candles.length - defaultCount) / candles.length) * 100) : 0;
+    const startPct =
+      candles.length > defaultCount
+        ? Math.max(0, ((candles.length - defaultCount) / candles.length) * 100)
+        : 0;
 
     const option: echarts.EChartsOption = {
       animation: false,
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "cross" },
-        backgroundColor: isDark ? "rgba(25,28,34,0.95)" : "rgba(255,255,255,0.96)",
-        borderColor: isDark ? "#2c313d" : "#e4dfd3",
-        textStyle: { color: isDark ? "#edf0f5" : "#1a1d24", fontSize: 12 },
+        backgroundColor: isDark ? "rgba(22,29,39,0.96)" : "rgba(255,255,255,0.98)",
+        borderColor: isDark ? "#253042" : "#e9eff6",
+        textStyle: { color: isDark ? "#edf2f8" : "#141e2b", fontSize: 12 },
         formatter: (params: unknown) => {
           const list = Array.isArray(params) ? params : [];
           if (!list.length) return "";
@@ -95,7 +98,7 @@ export function IndexFlowChart({ series, isDark }: Props) {
           const pctCls = (c.pct_chg ?? 0) >= 0 ? upColor : downColor;
           const flowCls = c.net_flow_yi >= 0 ? upColor : downColor;
           return `
-            <div style="font-variant-numeric: tabular-nums; line-height:1.5;">
+            <div style="font-variant-numeric: tabular-nums; line-height:1.55;">
               <div style="font-weight:700; margin-bottom:2px;">${c.period}${c.is_estimated ? " (含估算)" : ""}</div>
               <div>收盘: <b>${c.close?.toFixed(2) ?? "--"}</b> <span style="color:${pctCls}; font-weight:600;">${pctStr}</span></div>
               <div>${series.basket_name}净流入: <span style="color:${flowCls}; font-weight:700;">${formatYi(c.net_flow_yi)} 亿</span></div>
@@ -158,8 +161,8 @@ export function IndexFlowChart({ series, isDark }: Props) {
           start: startPct,
           end: 100,
           borderColor: gridLine,
-          fillerColor: isDark ? "rgba(232,155,60,0.16)" : "rgba(184,110,20,0.12)",
-          handleStyle: { color: isDark ? "#e89b3c" : "#b86e14" },
+          fillerColor: isDark ? "rgba(74,163,245,0.16)" : "rgba(27,120,208,0.10)",
+          handleStyle: { color: isDark ? "#4aa3f5" : "#1b78d0" },
           textStyle: { color: labelColor, fontSize: 10 },
         },
       ],
@@ -180,7 +183,7 @@ export function IndexFlowChart({ series, isDark }: Props) {
           type: "line",
           smooth: false,
           symbol: "none",
-          lineStyle: { width: 1.2, color: ma30Color, opacity: showMa30 ? 0.9 : 0 },
+          lineStyle: { width: 1.4, color: ma30Color, opacity: showMa30 ? 0.92 : 0 },
           data: showMa30 ? candles.map((c) => c.ma30) : [],
         },
         {
@@ -188,7 +191,7 @@ export function IndexFlowChart({ series, isDark }: Props) {
           type: "line",
           smooth: false,
           symbol: "none",
-          lineStyle: { width: 1.2, color: ma60Color, opacity: showMa60 ? 0.9 : 0 },
+          lineStyle: { width: 1.4, color: ma60Color, opacity: showMa60 ? 0.92 : 0 },
           data: showMa60 ? candles.map((c) => c.ma60) : [],
         },
         {
@@ -196,7 +199,7 @@ export function IndexFlowChart({ series, isDark }: Props) {
           type: "line",
           smooth: false,
           symbol: "none",
-          lineStyle: { width: 1.3, color: ma250Color, opacity: showMa250 ? 0.9 : 0 },
+          lineStyle: { width: 1.4, color: ma250Color, opacity: showMa250 ? 0.92 : 0 },
           data: showMa250 ? candles.map((c) => c.ma250) : [],
         },
         {
@@ -215,7 +218,9 @@ export function IndexFlowChart({ series, isDark }: Props) {
     chart.setOption(option, true);
 
     const handleZoom = () => {
-      const opt = chart.getOption() as { dataZoom?: Array<{ startValue?: number; endValue?: number; start?: number; end?: number }> };
+      const opt = chart.getOption() as {
+        dataZoom?: Array<{ startValue?: number; endValue?: number; start?: number; end?: number }>;
+      };
       const dz = opt.dataZoom?.[0];
       if (!dz || !candles.length) return;
       let sIdx = dz.startValue;
@@ -247,89 +252,106 @@ export function IndexFlowChart({ series, isDark }: Props) {
   }, []);
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="sheet p-5 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-base font-bold text-[var(--text-primary)]">
-              {series.basket_name} 资金流入流出图
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="text-base font-semibold text-[var(--text-primary)] sm:text-lg">
+              {series.basket_name}资金流向
             </h2>
-            <span className="rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-xs text-[var(--text-secondary)]">
-              基准：{series.benchmark_name} ({series.benchmark_code})
+            <span className="text-xs text-[var(--text-muted)]">
+              {series.benchmark_name} ({series.benchmark_code})
             </span>
           </div>
+
           {visibleSummary && (
-            <div className="num mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-              <span>
-                {freq === "D" ? "当天" : "本期"} ({visibleSummary.latestPeriod})：
-                <strong className={visibleSummary.latestFlow >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-1">
+              <div className="flex items-baseline gap-2">
+                <span
+                  className={`num text-3xl font-semibold tracking-tight ${
+                    visibleSummary.latestFlow >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"
+                  }`}
+                >
                   {formatYi(visibleSummary.latestFlow)} 亿
-                </strong>
-                {visibleSummary.latestIsEst ? <em className="ml-1 text-[var(--accent)]">(含估算)</em> : null}
-              </span>
-              <span>
-                可见区间累计：
-                <strong className={visibleSummary.visibleSum >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"}>
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  {freq === "D" ? "当期" : "本期"} ({visibleSummary.latestPeriod})
+                  {visibleSummary.latestIsEst ? (
+                    <em className="ml-1 not-italic text-[var(--accent)]">含估算</em>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className="num flex items-baseline gap-1.5 text-sm">
+                <span className="text-xs text-[var(--text-muted)]">可见区间累计</span>
+                <span
+                  className={`font-semibold ${
+                    visibleSummary.visibleSum >= 0 ? "text-[var(--up)]" : "text-[var(--down)]"
+                  }`}
+                >
                   {formatYi(visibleSummary.visibleSum)} 亿
-                </strong>
-              </span>
-              <span className="text-[var(--text-muted)]">
-                {visibleSummary.startPeriod} ~ {visibleSummary.endPeriod} ({visibleSummary.count} 根)
-              </span>
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  ({visibleSummary.startPeriod} ~ {visibleSummary.endPeriod})
+                </span>
+              </div>
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-3 text-xs">
+            <button
+              onClick={() => setShowMa30((v) => !v)}
+              className={`inline-flex items-center gap-1.5 font-medium transition-opacity cursor-pointer ${
+                showMa30 ? "text-[var(--text-primary)]" : "text-[var(--text-muted)] opacity-50"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--ma30)]" />
+              MA30
+            </button>
+            <button
+              onClick={() => setShowMa60((v) => !v)}
+              className={`inline-flex items-center gap-1.5 font-medium transition-opacity cursor-pointer ${
+                showMa60 ? "text-[var(--text-primary)]" : "text-[var(--text-muted)] opacity-50"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--ma60)]" />
+              MA60
+            </button>
+            <button
+              onClick={() => setShowMa250((v) => !v)}
+              className={`inline-flex items-center gap-1.5 font-medium transition-opacity cursor-pointer ${
+                showMa250 ? "text-[var(--text-primary)]" : "text-[var(--text-muted)] opacity-50"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-[var(--ma250)]" />
+              MA250
+            </button>
+          </div>
+
+          <div className="inline-flex rounded-lg bg-[var(--bg-subtle)] p-1">
             {FREQ_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
                 onClick={() => setFreq(opt.value)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-md px-2.5 py-1 text-xs transition-all cursor-pointer ${
                   freq === opt.value
-                    ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "bg-[var(--bg-card)] font-semibold text-[var(--accent)] shadow-xs"
+                    : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-
-          <div className="flex items-center gap-1.5 text-xs">
-            <button
-              onClick={() => setShowMa30((v) => !v)}
-              className={`rounded-md border px-2 py-1 font-medium cursor-pointer ${
-                showMa30 ? "border-[var(--ma30)] text-[var(--ma30)]" : "border-[var(--border)] text-[var(--text-muted)]"
-              }`}
-            >
-              ● MA30
-            </button>
-            <button
-              onClick={() => setShowMa60((v) => !v)}
-              className={`rounded-md border px-2 py-1 font-medium cursor-pointer ${
-                showMa60 ? "border-[var(--ma60)] text-[var(--ma60)]" : "border-[var(--border)] text-[var(--text-muted)]"
-              }`}
-            >
-              ● MA60
-            </button>
-            <button
-              onClick={() => setShowMa250((v) => !v)}
-              className={`rounded-md border px-2 py-1 font-medium cursor-pointer ${
-                showMa250 ? "border-[var(--ma250)] text-[var(--ma250)]" : "border-[var(--border)] text-[var(--text-muted)]"
-              }`}
-            >
-              ● MA250
-            </button>
-          </div>
         </div>
       </div>
 
-      <div ref={chartRef} className="mt-2 h-[380px] w-full sm:h-[430px]" />
+      <div ref={chartRef} className="mt-3 h-[380px] w-full sm:h-[430px]" />
 
       <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-        柱子 = {series.basket_name} 篮子（{series.etf_count} 只 ETF）当期净流入合计（单只净申赎份额 × 当日单位净值）。拖动底部滑块或滚轮缩放可动态重算可见区间累计。
+        净流入 = {series.basket_name} 篮子（{series.etf_count} 只 ETF）当期净申赎份额 × 单位净值，拖动滑块可动态重算区间累计。
       </p>
     </div>
   );

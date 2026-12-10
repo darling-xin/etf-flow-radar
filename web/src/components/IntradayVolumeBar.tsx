@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, Flame, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import type { IntradayResponse } from "../types/data";
 
 interface Props {
@@ -37,37 +37,45 @@ export function IntradayVolumeBar({ onSelectBasket }: Props) {
 
   if (!data || !data.items.length) {
     return (
-      <div className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-card)] px-4 py-2.5 text-xs text-[var(--text-muted)]">
-        <span className="flex items-center gap-1.5">
-          <Activity className="h-3.5 w-3.5" /> 盘中头部 ETF 实时放量对照加载中...
+      <div className="sheet flex items-center justify-between px-4 py-3 text-xs text-[var(--text-muted)]">
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[var(--accent)]/60" />
+          盘中放量追踪加载中...
         </span>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs">
+    <div className="sheet px-4 py-3">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 text-xs">
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
               data.is_trading
-                ? "bg-[var(--up-soft)] text-[var(--up)]"
+                ? "bg-[var(--down-soft)] text-[var(--down)]"
                 : "bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
             }`}
           >
-            <Activity className="h-3 w-3" />
-            {data.is_trading ? `盘中交易中 (进度 ${Math.round(data.trading_progress * 100)}%)` : "非交易时段 · 最新收盘成交对照"}
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                data.is_trading ? "bg-[var(--down)]" : "bg-[var(--text-muted)]"
+              }`}
+            />
+            {data.is_trading
+              ? `盘中交易中 ${Math.round(data.trading_progress * 100)}%`
+              : "收盘成交对照"}
           </span>
-          <span className="text-[var(--text-muted)]">
-            置顶 `513120`/`159567` 港股创新药 & 宽基龙头（量比 ≥ 1.8x 触发放量提示）
+          <span className="hidden text-[var(--text-muted)] sm:inline">
+            盘中放量追踪（量比 ≥ 1.8x 提示异动）
           </span>
         </div>
+
         <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
           <span className="num">{data.updated_at}</span>
           <button
             onClick={() => void load()}
-            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-0.5 hover:bg-[var(--bg-hover)] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-2.5 py-1 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] cursor-pointer"
             title="立即刷新"
           >
             <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
@@ -76,40 +84,40 @@ export function IntradayVolumeBar({ onSelectBasket }: Props) {
         </div>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2.5 overflow-x-auto pb-0.5">
         {data.items.map((item) => {
           const isUp = item.pct_chg > 0;
           const isDown = item.pct_chg < 0;
-          const pctColor = isUp ? "text-[var(--up)]" : isDown ? "text-[var(--down)]" : "text-[var(--text-secondary)]";
+          const pctColor = isUp
+            ? "text-[var(--up)]"
+            : isDown
+              ? "text-[var(--down)]"
+              : "text-[var(--text-secondary)]";
           return (
             <button
               key={item.code}
               onClick={() => item.basket_id !== "other" && onSelectBasket(item.basket_id)}
-              className={`min-w-[168px] shrink-0 rounded-lg border px-2.5 py-2 text-left transition-colors cursor-pointer ${
+              className={`min-w-[172px] shrink-0 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
                 item.featured
-                  ? "border-[var(--accent)]/50 bg-[var(--accent-soft)]/50 hover:border-[var(--accent)]"
-                  : "border-[var(--border)] bg-[var(--bg-subtle)]/50 hover:bg-[var(--bg-hover)]"
+                  ? "bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]/80"
+                  : "bg-[var(--bg-subtle)] hover:bg-[var(--bg-hover)]"
               }`}
             >
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center justify-between gap-1.5">
                 <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {item.name}
                 </span>
                 {item.is_surge && (
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-bold text-white ${
-                      isDown ? "bg-amber-600" : "bg-[var(--up)]"
-                    }`}
-                  >
-                    <Flame className="h-2.5 w-2.5" />
+                  <span className="shrink-0 rounded-md bg-[var(--up-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--up)]">
                     放量
                   </span>
                 )}
               </div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
-                <span className="num text-xs text-[var(--text-secondary)]">{item.code}</span>
-                <span className={`num text-xs font-bold ${pctColor}`}>
-                  {item.price.toFixed(3)} ({item.pct_chg > 0 ? "+" : ""}{item.pct_chg.toFixed(2)}%)
+                <span className="num text-[11px] text-[var(--text-muted)]">{item.code}</span>
+                <span className={`num text-xs font-semibold ${pctColor}`}>
+                  {item.price.toFixed(3)} ({item.pct_chg > 0 ? "+" : ""}
+                  {item.pct_chg.toFixed(2)}%)
                 </span>
               </div>
               <div className="mt-1 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
