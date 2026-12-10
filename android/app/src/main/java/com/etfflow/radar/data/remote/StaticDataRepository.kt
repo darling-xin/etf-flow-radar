@@ -64,7 +64,6 @@ class StaticDataRepository(context: Context) {
         forceRefresh: Boolean
     ): T = withContext(Dispatchers.IO) {
         val cacheFile = File(cacheDir, relPath.replace('/', '_'))
-        val url = "${baseUrl.trimEnd('/')}/data/$relPath"
 
         if (!forceRefresh && cacheFile.exists()) {
             // Try network first if cache is older than 1 hour, else fall back cleanly
@@ -74,17 +73,41 @@ class StaticDataRepository(context: Context) {
             }
         }
 
-        try {
-            val raw = downloadRaw(url)
-            cacheFile.writeText(raw)
-            json.decodeFromString<T>(raw)
-        } catch (netErr: Exception) {
-            if (cacheFile.exists()) {
-                json.decodeFromString<T>(cacheFile.readText())
-            } else {
-                throw netErr
+        val candidates = buildCandidateBases(baseUrl)
+        val suffix = if (forceRefresh) "?t=${System.currentTimeMillis() / 60_000L}" else ""
+        var lastErr: Exception? = null
+
+        for (base in candidates) {
+            val url = "${base.trimEnd('/')}/data/$relPath$suffix"
+            try {
+                val raw = downloadRaw(url)
+                cacheFile.writeText(raw)
+                return@withContext json.decodeFromString<T>(raw)
+            } catch (e: Exception) {
+                lastErr = e
             }
         }
+
+        if (cacheFile.exists()) {
+            return@withContext json.decodeFromString<T>(cacheFile.readText())
+        }
+        throw (lastErr ?: IllegalStateException("Unable to fetch $relPath"))
+    }
+
+    private fun buildCandidateBases(primary: String): List<String> {
+        val clean = primary.trim().trimEnd('/')
+        val isLocal = clean.contains("10.0.2.2") || clean.contains("localhost") ||
+            clean.contains("127.0.0.1") || clean.contains("192.168.")
+        if (isLocal) return listOf(clean)
+        return (listOf(clean) + MIRROR_BASES).distinct()
+    }
+
+    companion object {
+        private val MIRROR_BASES = listOf(
+            "https://fastly.jsdelivr.net/gh/darling-xin/etf-flow-radar@main/web/public",
+            "https://cdn.jsdelivr.net/gh/darling-xin/etf-flow-radar@main/web/public",
+            "https://raw.githubusercontent.com/darling-xin/etf-flow-radar/main/web/public"
+        )
     }
 
     private fun downloadRaw(url: String): String {

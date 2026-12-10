@@ -86,7 +86,7 @@ fun SettingsScreen(
                 onValueChange = { urlText = it },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Cloudflare Pages 或本地局域网 URL") }
+                label = { Text("CDN / Cloudflare Pages / 本地 URL") }
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
@@ -97,8 +97,11 @@ fun SettingsScreen(
                 }) {
                     Text("测试并保存", fontSize = 12.sp)
                 }
+                OutlinedButton(onClick = { urlText = UserSettings.DEFAULT_BASE_URL }) {
+                    Text("默认 CDN 源", fontSize = 12.sp)
+                }
                 OutlinedButton(onClick = { urlText = UserSettings.LOCAL_DEV_URL }) {
-                    Text("模拟器本地地址", fontSize = 12.sp)
+                    Text("本地调试", fontSize = 12.sp)
                 }
             }
             testMsg?.let { Text(it, fontSize = 11.sp, color = colors.accent) }

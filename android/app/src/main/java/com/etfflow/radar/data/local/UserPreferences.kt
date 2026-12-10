@@ -30,8 +30,9 @@ data class UserSettings(
     val lastNotifiedDate: String = ""
 ) {
     companion object {
-        // 默认指向 Cloudflare Pages 托管地址（可在设置页改为自己的域名或本地调试地址）
-        const val DEFAULT_BASE_URL = "https://etf-flow-radar.pages.dev"
+        // 默认直连 GitHub 仓库对应的 jsDelivr 国内加速 CDN（开箱即用，也可改回自建 Cloudflare Pages 或本地地址）
+        const val DEFAULT_BASE_URL = "https://fastly.jsdelivr.net/gh/darling-xin/etf-flow-radar@main/web/public"
+        const val LEGACY_PLACEHOLDER_URL = "https://etf-flow-radar.pages.dev"
         const val LOCAL_DEV_URL = "http://10.0.2.2:5173"
     }
 }
@@ -53,8 +54,14 @@ class UserPreferences(private val context: Context) {
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         val themeStr = prefs[Keys.THEME_MODE] ?: ThemeMode.LIGHT.name
         val theme = runCatching { ThemeMode.valueOf(themeStr) }.getOrDefault(ThemeMode.LIGHT)
+        val savedUrl = prefs[Keys.BASE_URL]?.trim()?.trimEnd('/')
+        val effectiveUrl = when {
+            savedUrl.isNullOrBlank() -> UserSettings.DEFAULT_BASE_URL
+            savedUrl == UserSettings.LEGACY_PLACEHOLDER_URL -> UserSettings.DEFAULT_BASE_URL
+            else -> savedUrl
+        }
         UserSettings(
-            baseUrl = (prefs[Keys.BASE_URL] ?: UserSettings.DEFAULT_BASE_URL).trimEnd('/'),
+            baseUrl = effectiveUrl,
             themeMode = theme,
             defaultBasketId = prefs[Keys.DEFAULT_BASKET_ID] ?: "hk_biopharma",
             hkBiopharmaThresholdYi = prefs[Keys.HK_THRESHOLD] ?: 5.0,
