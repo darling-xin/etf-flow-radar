@@ -1,0 +1,86 @@
+name: Daily ETF Flow ETL & Deploy
+
+on:
+  schedule:
+    # 北京时间工作日 23:15 / 23:45 / 次日 08:30（UTC+8 -> UTC -8h）
+    - cron: "15 15 * * 1-5"
+    - cron: "45 15 * * 1-5"
+    - cron: "30 0 * * 2-6"
+  workflow_dispatch:
+    inputs:
+      backfill_start_date:
+        description: "可选：手动指定历史回填起始日期（如 2016-01-05 一键补齐 10 年历史）；留空则走增量 daily"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  etl-and-export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore SQLite cache
+        id: sqlite-cache
+        uses: actions/cache@v4
+        with:
+          path: etl/data/etf_flow.sqlite
+          key: etf-sqlite-${{ github.run_id }}
+          restore-keys: |
+            etf-sqlite-
+
+      - name: Install ETL dependencies
+        working-directory: etl
+        run: uv sync --frozen || uv sync
+
+      - name: Run ETL unit tests
+        working-directory: etl
+        run: uv run pytest -v
+
+      - name: Run ETL sync (backfill or daily)
+        working-directory: etl
+        env:
+          BACKFILL_START: ${{ github.event.inputs.backfill_start_date }}
+        run: |
+          if [ -n "$BACKFILL_START" ]; then
+            echo "Running manual backfill from $BACKFILL_START..."
+            uv run etf-etl backfill --start-date "$BACKFILL_START"
+          elif [ "${{ steps.sqlite-cache.outputs.cache-hit }}" != "true" ] && [ ! -f "data/etf_flow.sqlite" ]; then
+            echo "No SQLite cache found, running 3-year cold-start backfill..."
+            uv run etf-etl backfill --start-date 2023-01-01
+          else
+            echo "Running incremental daily sync..."
+            uv run etf-etl daily --days 10
+          fi
+          uv run etf-etl verify
+
+      - name: Commit updated static JSON to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): update ETF & Stock Connect static JSON"
+            git push
+          else
+            echo "No static JSON changes to commit."
+          fi
+
+      - name: Optional direct deploy to Cloudflare Pages
+        if: ${{ vars.CLOUDFLARE_PROJECT_NAME != '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci
+          npm run build
+          npx wrangler pages deploy dist --project-name="${{ vars.CLOUDFLARE_PROJECT_NAME }}"

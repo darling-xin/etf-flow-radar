@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #f6f6f3;
+  --bg-card: #ffffff;
+  --bg-subtle: #f1efe9;
+  --bg-hover: #eae6dc;
+  --border: #e4dfd3;
+  --text-primary: #1a1d24;
+  --text-secondary: #5c6370;
+  --text-muted: #8a919e;
+  --accent: #b86e14;
+  --accent-soft: #fdf3e4;
+  --up: #d9383a;
+  --up-soft: rgba(217, 56, 58, 0.11);
+  --down: #169c5e;
+  --down-soft: rgba(22, 156, 94, 0.11);
+  --chart-grid: #ebe8e0;
+  --ma30: #e03e3e;
+  --ma60: #18a058;
+  --ma250: #2b303b;
+}
+
+.dark {
+  --bg-page: #111317;
+  --bg-card: #191c22;
+  --bg-subtle: #21252e;
+  --bg-hover: #2a2f3a;
+  --border: #2c313d;
+  --text-primary: #edf0f5;
+  --text-secondary: #a1a9b8;
+  --text-muted: #707887;
+  --accent: #e89b3c;
+  --accent-soft: rgba(232, 155, 60, 0.14);
+  --up: #ef4d4f;
+  --up-soft: rgba(239, 77, 79, 0.16);
+  --down: #24b472;
+  --down-soft: rgba(36, 180, 114, 0.16);
+  --chart-grid: #242934;
+  --ma30: #ff5c5c;
+  --ma60: #2bd47d;
+  --ma250: #d1d5db;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin scrollbar for matrix tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}

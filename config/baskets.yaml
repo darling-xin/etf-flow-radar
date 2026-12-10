@@ -1,0 +1,298 @@
+# ETF Flow Radar 可配置篮子与监控字典
+# 支持随时新增/调整篮子，ETL 将自动匹配跟踪相同指数的场内 ETF
+
+alert_thresholds:
+  hk_biopharma_abs_yi: 5.0
+  single_broad_abs_yi: 50.0
+  all_broad_abs_yi: 80.0
+  southbound_abs_yi: 100.0
+
+intraday_watchlist:
+  - code: "513120"
+    name: "广发港股创新药ETF"
+    basket_id: "hk_biopharma"
+    featured: true
+  - code: "159567"
+    name: "银华港股创新药ETF"
+    basket_id: "hk_biopharma"
+    featured: true
+  - code: "510300"
+    name: "沪深300ETF华泰柏瑞"
+    basket_id: "hs300"
+    featured: false
+  - code: "510310"
+    name: "沪深300ETF易方达"
+    basket_id: "hs300"
+    featured: false
+  - code: "510050"
+    name: "上证50ETF华夏"
+    basket_id: "sz50"
+    featured: false
+  - code: "510500"
+    name: "中证500ETF南方"
+    basket_id: "zz500"
+    featured: false
+  - code: "512100"
+    name: "中证1000ETF南方"
+    basket_id: "zz1000"
+    featured: false
+  - code: "512050"
+    name: "中证A500ETF华夏"
+    basket_id: "zza500"
+    featured: false
+  - code: "588000"
+    name: "科创50ETF华夏"
+    basket_id: "kc50"
+    featured: false
+  - code: "159915"
+    name: "创业板ETF易方达"
+    basket_id: "cyb"
+    featured: false
+
+baskets:
+  # =========================================================
+  # 1. 重点置顶观测组 (Featured)
+  # =========================================================
+  - id: "hk_biopharma"
+    name: "港股创新药"
+    group: "featured"
+    featured: true
+    index_code: "931787"
+    index_name: "中证香港创新药指数"
+    fallback_etf_benchmark: "513120"
+    match_name_regex: "(香港|港股|恒生).*(创新药|生物科技|医药|医疗)"
+    include_codes:
+      - "513120"  # 港股创新药ETF (广发)
+      - "159567"  # 港股创新药ETF (银华)
+      - "159570"  # 港股通创新药ETF (汇添富)
+      - "159316"  # 恒生创新药ETF
+      - "520880"  # 港股通创新药ETF (华宝)
+      - "159506"  # 港股通医药ETF
+      - "513220"  # 恒生医药ETF
+      - "513060"  # 恒生医疗ETF
+      - "159892"  # 恒生医药ETF (华夏)
+      - "513200"  # 港股通医药ETF (易方达)
+      - "159718"  # 港股医药ETF
+      - "513700"  # 香港医药ETF
+    exclude_codes: []
+
+  # =========================================================
+  # 2. 七大核心宽基 (Broad - 对齐 UP 主)
+  # =========================================================
+  - id: "hs300"
+    name: "沪深300"
+    group: "broad"
+    featured: false
+    index_code: "000300"
+    index_name: "沪深300指数"
+    fallback_etf_benchmark: "510300"
+    match_name_regex: "^(?!.*(增强|红利|成长|价值|ESG|低波|50|医药|金融|消费)).*(沪深300|300ETF)"
+    include_codes:
+      - "510300"
+      - "510310"
+      - "510330"
+      - "159919"
+      - "159925"
+      - "515330"
+      - "510360"
+      - "159673"
+      - "510350"
+      - "515380"
+      - "515390"
+      - "515130"
+      - "510320"
+      - "510370"
+      - "515350"
+      - "515360"
+    exclude_codes: []
+
+  - id: "sz50"
+    name: "上证50"
+    group: "broad"
+    featured: false
+    index_code: "000016"
+    index_name: "上证50指数"
+    fallback_etf_benchmark: "510050"
+    match_name_regex: "^(?!.*(增强|红利|科技|芯片|180)).*(上证50)"
+    include_codes:
+      - "510050"
+      - "510710"
+      - "510680"
+      - "510850"
+      - "510100"
+      - "510600"
+    exclude_codes: []
+
+  - id: "zz500"
+    name: "中证500"
+    group: "broad"
+    featured: false
+    index_code: "000905"
+    index_name: "中证500指数"
+    fallback_etf_benchmark: "510500"
+    match_name_regex: "^(?!.*(增强|质量|低波|红利|成长|价值|信息|医药)).*(中证500|500ETF)"
+    include_codes:
+      - "510500"
+      - "510510"
+      - "512500"
+      - "159922"
+      - "510580"
+      - "510590"
+      - "512510"
+    exclude_codes: []
+
+  - id: "zz1000"
+    name: "中证1000"
+    group: "broad"
+    featured: false
+    index_code: "000852"
+    index_name: "中证1000指数"
+    fallback_etf_benchmark: "512100"
+    match_name_regex: "^(?!.*(增强|成长|价值)).*(中证1000|1000ETF)"
+    include_codes:
+      - "512100"
+      - "159845"
+      - "560010"
+      - "159629"
+      - "516300"
+      - "561580"
+    exclude_codes: []
+
+  - id: "zza500"
+    name: "中证A500"
+    group: "broad"
+    featured: false
+    index_code: "000510"
+    index_name: "中证A500指数"
+    fallback_etf_benchmark: "512050"
+    match_name_regex: "^(?!.*(增强)).*(中证A500|A500ETF)"
+    include_codes:
+      - "512050"
+      - "159338"
+      - "159339"
+      - "563360"
+      - "159351"
+      - "159353"
+      - "560610"
+      - "512060"
+    exclude_codes: []
+
+  - id: "kc50"
+    name: "科创50"
+    group: "broad"
+    featured: false
+    index_code: "000688"
+    index_name: "科创50指数"
+    fallback_etf_benchmark: "588000"
+    match_name_regex: "^(?!.*(增强|100|200|芯片|半导体|生物|医疗|材料|AI)).*(科创50|科创板50)"
+    include_codes:
+      - "588000"
+      - "588080"
+      - "588050"
+      - "588090"
+      - "588060"
+      - "588150"
+      - "588180"
+    exclude_codes: []
+
+  - id: "cyb"
+    name: "创业板指"
+    group: "broad"
+    featured: false
+    index_code: "399006"
+    index_name: "创业板指数"
+    fallback_etf_benchmark: "159915"
+    match_name_regex: "^(?!.*(50|200|成长|价值|医药|新能源|科技|人工智能|软件)).*(创业板ETF|创业板指)"
+    include_codes:
+      - "159915"
+      - "159952"
+      - "159948"
+      - "159977"
+      - "159908"
+    exclude_codes: []
+
+  # =========================================================
+  # 3. 热门行业与跨境组 (Sector / Cross-Border)
+  # =========================================================
+  - id: "ai"
+    name: "人工智能"
+    group: "sector"
+    featured: false
+    index_code: "930713"
+    index_name: "中证人工智能主题指数"
+    fallback_etf_benchmark: "515070"
+    match_name_regex: "(人工智能|AIETF|科创AI|创业板人工智能)"
+    include_codes:
+      - "515070"
+      - "159819"
+      - "515980"
+      - "159363"
+      - "588790"
+    exclude_codes: []
+
+  - id: "semiconductor"
+    name: "半导体"
+    group: "sector"
+    featured: false
+    index_code: "H30184"
+    index_name: "中证全指半导体指数"
+    fallback_etf_benchmark: "512480"
+    match_name_regex: "(半导体|芯片|科创半导体)"
+    include_codes:
+      - "512480"
+      - "159995"
+      - "588200"
+      - "512760"
+      - "159516"
+      - "588170"
+    exclude_codes: []
+
+  - id: "biopharma_a"
+    name: "A股创新药"
+    group: "sector"
+    featured: false
+    index_code: "931152"
+    index_name: "中证创新药产业指数"
+    fallback_etf_benchmark: "159992"
+    match_name_regex: "^(?!.*(香港|港股|恒生)).*(创新药|生物医药|生物科技)"
+    include_codes:
+      - "159992"
+      - "515120"
+      - "516060"
+      - "512290"
+      - "159858"
+    exclude_codes: []
+
+  - id: "hstech"
+    name: "恒生科技"
+    group: "cross_border"
+    featured: false
+    index_code: "HSTECH"
+    index_name: "恒生科技指数"
+    fallback_etf_benchmark: "513180"
+    match_name_regex: "(恒生科技|恒生互联网|港股通科技|港股科技)"
+    include_codes:
+      - "513180"
+      - "513130"
+      - "513330"
+      - "159740"
+      - "513010"
+      - "513890"
+    exclude_codes: []
+
+  - id: "us_equity"
+    name: "美股宽基"
+    group: "cross_border"
+    featured: false
+    index_code: "NDX"
+    index_name: "纳斯达克100/标普500"
+    fallback_etf_benchmark: "513100"
+    match_name_regex: "(纳斯达克|纳指|标普500|标普ETF|道琼斯)"
+    include_codes:
+      - "513100"
+      - "159941"
+      - "513500"
+      - "513300"
+      - "513650"
+      - "159659"
+    exclude_codes: []

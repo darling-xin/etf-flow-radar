@@ -1,0 +1,4 @@
+-keepattributes *Annotation*
+-dontwarn kotlinx.serialization.**
+-keepclassmembers class kotlinx.serialization.json.** { *; }
+-keepclassmembers class com.etfflow.radar.data.model.** { *; }

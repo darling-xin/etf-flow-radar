@@ -1,0 +1,30 @@
+# Python / uv
+etl/.venv/
+etl/__pycache__/
+etl/**/__pycache__/
+etl/.pytest_cache/
+etl/data/*.db-wal
+etl/data/*.db-shm
+etl/data/etf_flow.sqlite*
+*.pyc
+
+# Node / Web
+web/node_modules/
+web/dist/
+web/.wrangler/
+.env
+.env.local
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/.idea/
+*.iml
+*.keystore
+*.jks
+
+# OS / Misc
+.DS_Store
+Thumbs.db
